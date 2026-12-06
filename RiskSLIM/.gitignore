@@ -9,3 +9,4 @@ key/
 *.parquet
 __pycache__/
 *.pyc
+*.ipynb
