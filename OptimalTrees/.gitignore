@@ -1,0 +1,35 @@
+# Authorized study inputs and generated participant-level artifacts
+/data/*
+!/data/README.md
+/outputs/
+/results/
+/checkpoints/
+*.xlsx
+*.xls
+*.csv
+*.parquet
+*.feather
+*.pkl
+*.pickle
+*.sqlite
+*.sqlite3
+*.db
+
+# Gurobi credentials, logs, and optimization dumps
+*.lic
+gurobi.log
+*.mps
+*.lp
+*.sol
+.env
+.env.*
+
+# Python, notebooks, and local environments
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.ruff_cache/
+.pytest_cache/
+.DS_Store
