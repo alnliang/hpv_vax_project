@@ -1,0 +1,11 @@
+# Never commit data, row-level derived files, or results
+data/
+derived/
+outputs/
+key/
+*.csv
+*.xlsx
+*.docx
+*.parquet
+__pycache__/
+*.pyc

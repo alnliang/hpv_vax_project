@@ -1,0 +1,60 @@
+# Analysis cohort (882) with the multiplier fixed at 1. A copy of config.deck_cohort.yaml: same prepared data and
+# split (fit only reads derived_dir), its own output folder. Size 3 only: it already had the lowest multiplier-1
+# cross-validation log-loss in the full run (sizes 3-8), so the same card is chosen, much faster.
+# Run (needs the private files):  python run.py fit --config config.deck_m1.yaml
+
+data: data/survey.xlsx                  # private workbook; not included
+key: key/key.xlsx                       # column-role key workbook; not included
+# The data uses darker shades than the key for three flags (found by `inspect`, 2026-11-24). Each fill
+# below is read as the key color named on its right. In this run yellow keeps the respondent (see policy);
+# pink, red and orange just blank the cell. Edit if a shade means something else.
+key_aliases:
+  "FFD966": yellow     # Q34, Q67: the attention-check columns (incorrect answer)
+  "EA9999": red        # Q55
+  "F4CCCC": pink       # Q3_6, Q5, Q9, Q53
+sheet: Cleaned
+header_row: 1
+codebook: codebook.yaml
+# The Cleaned tab stores the TEXT of each chosen option ("Yes", "More than 50"), not its number, so the
+# codebook reads answers by the wording in the questionnaire (found by `inspect`, 2026-11-24).
+questionnaire: questionnaire.docx          # blank questionnaire; not included
+
+# y = +1 unvaccinated, -1 vaccinated, from the vaccination REGISTRY record (not the self-report Q27).
+# hpvvxdr is the main result; where it is blank, hpvvxdr_sp is used instead. Dose counts are not used.
+# Answers found by `inspect --levels` (2026-11-25): "fully vaccinated", "partially vaccinated", "unvaccinated";
+# hpvvxdr_sp uses the same three. y = +1 for "unvaccinated" (0 doses), -1 for anyone with at least one dose.
+# To count only fully vaccinated people as -1 instead, delete "partially vaccinated" below (those rows are then dropped).
+outcome:
+  column: hpvvxdr
+  fallback_column: hpvvxdr_sp
+  unvaccinated_values: ["unvaccinated"]
+  vaccinated_values: ["fully vaccinated", "partially vaccinated"]
+
+policy:
+  pink: missing
+  yellow: keep                        # attention-check flags (on Q34 and Q67, which are never predictors)
+  red: missing
+  purple: keep
+  orange: missing
+
+protected_groups: {}
+outreach_cutoff: 0.5
+audit_question: Q5                    # `run.py audit`: score the finished card on the test rows by this question (race)
+audit_age: {birth_year: birthyr, survey_date: StartDate, cutoff: 26}   # `run.py audit --by age`: 26 and under vs 27 and over
+public_records_columns: []
+
+seed: 0
+test_frac: 0.2
+n_folds: 5
+
+size_grid: [3]
+multipliers: [1]                      # risk = sigmoid(score)
+max_coef: 5                           # points in [-5, 5]; with multiplier m a weight is therefore capped at 5/m log-odds
+max_runtime: 60
+init_max_runtime: 30
+min_count: 20
+screen_k: 20                          # per training fold, keep this many features (L1 logistic regression) before RiskSLIM; 0 = no screen
+n_boot: 1000
+
+derived_dir: derived/deck_cohort
+output_dir: outputs/deck_cohort_m1

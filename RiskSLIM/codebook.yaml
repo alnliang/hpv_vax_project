@@ -1,0 +1,228 @@
+# Codebook for the HPV-LA survey (Qualtrics export). Codes are the option numbers of the questionnaire;
+# with `questionnaire:` set in config.yaml each code is also read by its option wording, because the
+# Cleaned tab stores the chosen option's TEXT. Written from the questionnaire only; no response data was
+# used. Reconcile it with the real column headers after `python run.py inspect --config config.yaml --levels`.
+#
+# kind        nominal (unordered) | binary | ordinal | numeric | multiselect | exclude | text
+# labels      {code: short label}   QUOTE EVERY LABEL (an unquoted No/Yes becomes true/false)
+# nonresponse codes recoded to missing: "Decline to answer" and "I don't know" where it is not an answer
+# order       ordinal only: codes from lowest to highest (default: ascending code)
+# text        {code: [wording]} extra ways the workbook writes an option (a typo in the questionnaire)
+# shown_if    the question was only displayed when the control column has one of these codes;
+#             hidden_value is the code a blank then means ("No"); multi-selects become all 0
+# drop_options  multi-select options removed because they reveal the outcome
+# Only green columns are recoded; entries for other columns are listed as "matching no column".
+
+# ---------------------------------------------------------------- not predictors
+Q2:  {kind: exclude, reason: "study ID"}
+"Q3_*": {kind: exclude, reason: "birth date month/day/year (PII); birthyr below carries the year"}
+Q4:  {kind: exclude, reason: "zip code (PII)"}
+Q93: {kind: exclude, reason: "eligibility screener, constant by design"}
+Q94: {kind: exclude, reason: "eligibility screener, constant by design"}
+Q95: {kind: exclude, reason: "eligibility screener, constant by design"}
+"*_TEXT": {kind: text, reason: "free-text 'other, please specify'"}
+Q57: {kind: text, reason: "free text"}
+Q74: {kind: text, reason: "free text"}
+Q88: {kind: text, reason: "free text"}
+"Q21*": {kind: exclude, reason: "page timing"}
+"Q35*": {kind: exclude, reason: "page timing"}
+"Q48*": {kind: exclude, reason: "page timing"}
+"Q51*": {kind: exclude, reason: "page timing"}
+"Q58*": {kind: exclude, reason: "page timing"}
+"Q68*": {kind: exclude, reason: "page timing"}
+Q34: {kind: exclude, reason: "attention check"}
+Q67: {kind: exclude, reason: "attention check"}
+Q28: {kind: exclude, reason: "doses; shown only if Q27 = Yes (outcome follow-up)"}
+Q29: {kind: exclude, reason: "first dose before first sex; shown only if Q27 = Yes (leaks the outcome)"}
+Q49: {kind: exclude, reason: "intends to vaccinate; shown only if Q27 = No (leaks the outcome)"}
+
+# ---------------------------------------------------------------- demographics
+birthyr: {kind: numeric, name: "Birth year"}
+Q5:  {kind: multiselect, name: "Race/ethnicity", nonresponse: [8],
+      labels: {1: "American Indian/Alaska Native", 2: "Asian", 3: "Black", 4: "Hispanic/Latino",
+               5: "Middle Eastern/N. African", 6: "Native Hawaiian/Pacific Islander", 7: "White"}}
+Q6:  {kind: nominal, name: "Sexual orientation", nonresponse: [8],
+      labels: {1: "Gay", 2: "Straight", 3: "Bisexual", 4: "Queer", 5: "Pansexual", 6: "Questioning",
+               7: "Something else"}}
+Q7:  {kind: ordinal, name: "Education", nonresponse: [8],
+      labels: {1: "9th-11th grade", 2: "HS diploma/GED", 3: "Some college", 4: "Technical/Associate's",
+               5: "Bachelor's", 6: "Master's", 7: "Doctorate/professional"}}
+Q8:  {kind: ordinal, name: "Household income", nonresponse: [11],
+      labels: {1: "$0-7K", 2: "$7-15K", 3: "$15-22K", 4: "$22-40K", 5: "$40-60K", 6: "$60-91K",
+               7: "$91-120K", 8: "$120-150K", 9: "$150-200K", 10: "$200K+"}}
+Q9:  {kind: numeric, name: "Household size"}
+Q10: {kind: nominal, name: "Employment", nonresponse: [10],
+      labels: {1: "Full-time", 2: "Part-time", 3: "Self-employed", 4: "Out of work 1y+",
+               5: "Out of work <1y", 6: "Homemaker", 7: "Student", 8: "Retired", 9: "Unable to work"}}
+Q11: {kind: ordinal, name: "Housing", nonresponse: [4],
+      labels: {1: "No housing", 2: "Worried about losing it", 3: "Housed"}}
+Q12: {kind: binary, name: "Ever in jail/prison/detention", nonresponse: [3], positive: 2,
+      labels: &YN {1: "No", 2: "Yes"}}
+Q13: {kind: binary, name: "In jail/prison/detention in past 12 months", nonresponse: [3], positive: 2,
+      labels: *YN, shown_if: {Q12: [2]}, hidden_value: 1}
+
+# ---------------------------------------------------------------- coverage and access
+Q15: {kind: nominal, name: "Primary insurance", nonresponse: [12],
+      labels: {1: "None", 2: "Employer plan", 3: "Private plan", 4: "Medicare", 5: "Medi-Cal", 6: "CHIP",
+               7: "Military/VA", 8: "Indian Health Service", 9: "Ryan White/ADAP", 10: "Other public",
+               11: "Other"}}
+Q16: {kind: binary, name: "Gap in coverage, past 12 months", nonresponse: [3], positive: 1,
+      labels: {1: "Gap", 2: "Covered all year"}}
+Q17: {kind: ordinal, name: "Usually gets needed care", nonresponse: [4],
+      labels: {1: "No", 2: "Sometimes", 3: "Always"}}
+# Q18: code 1 = "Never", which is the longest gap, so it is ranked last.
+Q18: {kind: ordinal, name: "Last routine check-up", nonresponse: [8], order: [2, 3, 4, 5, 6, 7, 1],
+      labels: {2: "Within 1 year", 3: "Within 2 years", 4: "Within 3 years", 5: "Within 5 years",
+               6: "Within 10 years", 7: "10+ years ago", 1: "Never"}}
+Q19: {kind: ordinal, name: "Usual place of care", nonresponse: [4],
+      labels: {1: "None", 2: "One place", 3: "More than one"}}
+Q20: {kind: multiselect, name: "Kind of usual place", nonresponse: [7], shown_if: {Q19: [2, 3]},
+      labels: {1: "Doctor/clinic", 2: "Urgent care", 3: "Drug/grocery clinic", 4: "ER", 5: "VA", 6: "Other"}}
+Q22: {kind: ordinal, name: "Last HIV test", nonresponse: [8],
+      labels: &TESTED {1: "0-3 months", 2: "4-6 months", 3: "7-12 months", 4: "13-18 months",
+                       5: "19-24 months", 6: "24+ months", 7: "Never"}}
+Q23: {kind: ordinal, name: "Last STI test", nonresponse: [8], labels: *TESTED}
+# Q24: option 5 is HPV (a second report of the outcome) and 9 is "None of the above" (rules HPV out).
+Q24: {kind: multiselect, name: "Vaccines ever received", nonresponse: [10], drop_options: [5, 9],
+      labels: {1: "COVID-19", 2: "Flu", 3: "Hepatitis A", 4: "Hepatitis B", 5: "HPV", 6: "Meningitis",
+               7: "Mpox", 8: "Tdap/Td", 9: "None"}}
+Q25: {kind: binary, name: "Ever had anal Pap test", nonresponse: [3], positive: 2, labels: *YN}
+Q26: {kind: binary, name: "Circumcised", nonresponse: [3], positive: 2, labels: *YN}
+
+# ---------------------------------------------------------------- patient-provider
+Q30: {kind: binary, name: "Told provider about same-sex sex", nonresponse: [3], positive: 2, labels: *YN}
+Q31: {kind: ordinal, name: "Willing to tell provider", nonresponse: [6],
+      labels: {1: "Strongly disagree", 2: "Somewhat disagree", 3: "Neutral", 4: "Somewhat agree",
+               5: "Strongly agree"}}
+# Q32 may partly reflect vaccination already received (a provider may offer it before or after); keep, flag.
+Q32: {kind: nominal, name: "Provider offered HPV vaccine", nonresponse: [4],
+      labels: {1: "No", 2: "Yes", 3: "Not sure"}}
+Q33: {kind: ordinal, name: "Discriminated against by provider", nonresponse: [6],
+      labels: {1: "Never", 2: "Rarely", 3: "Sometimes", 4: "Most of the time", 5: "Always"}}
+
+# ---------------------------------------------------------------- sexual behaviour
+Q37: {kind: ordinal, name: "Anal sex without condom", nonresponse: [6],
+      labels: &FREQ {1: "Never", 2: "Rarely", 3: "Sometimes", 4: "Often", 5: "Very often"}}
+Q38: {kind: ordinal, name: "Oral sex without protection", nonresponse: [6], labels: *FREQ}
+Q39: {kind: ordinal, name: "Sex under the influence of alcohol", nonresponse: [6], labels: *FREQ}
+Q40: {kind: ordinal, name: "Sex under the influence of drugs", nonresponse: [6], labels: *FREQ}
+Q41: {kind: ordinal, name: "Condomless sex with someone just met", nonresponse: [6], labels: *FREQ}
+Q42: {kind: ordinal, name: "Lifetime sexual partners", nonresponse: [7],
+      labels: {1: "None", 2: "1-5", 3: "6-10", 4: "11-20", 5: "21-50", 6: "More than 50"}}
+Q43: {kind: ordinal, name: "Sexual partners, past month", nonresponse: [6],
+      labels: {1: "None", 2: "One", 3: "2-3", 4: "4-5", 5: "More than 5"}}
+Q44: {kind: ordinal, name: "Share of past-month partners who are male", nonresponse: [12],
+      labels: {1: "Zero", 2: "10%", 3: "20%", 4: "30%", 5: "40%", 6: "50%", 7: "60%", 8: "70%",
+               9: "80%", 10: "90%", 11: "100%"}}
+Q45: {kind: binary, name: "Ever diagnosed with an STI", nonresponse: [3], positive: 2, labels: *YN}
+Q46: {kind: multiselect, name: "Which STIs", nonresponse: [6], shown_if: {Q45: [2]},
+      labels: {1: "Chlamydia", 2: "Gonorrhea", 3: "Syphilis", 4: "Genital/anal warts", 5: "Other"}}
+
+# ---------------------------------------------------------------- vaccine attitudes (5 Cs)
+Q50_1: {kind: ordinal, name: "Confident vaccines are safe", nonresponse: [8],
+        labels: &AGREE7 {1: "Strongly disagree", 2: "Moderately disagree", 3: "Slightly disagree",
+                         4: "Neutral", 5: "Slightly agree", 6: "Moderately agree", 7: "Strongly agree"}}
+Q50_2: {kind: ordinal, name: "Vaccination unnecessary (diseases rare)", nonresponse: [8], labels: *AGREE7}
+Q50_3: {kind: ordinal, name: "Everyday stress prevents vaccination", nonresponse: [8], labels: *AGREE7}
+Q50_4: {kind: ordinal, name: "Weighs benefits and risks", nonresponse: [8], labels: *AGREE7}
+Q50_5: {kind: ordinal, name: "Others vaccinated, so I need not be", nonresponse: [8], labels: *AGREE7}
+
+# ---------------------------------------------------------------- HPV knowledge
+Q52_1: {kind: nominal, name: "HPV infection is rare", nonresponse: [4],
+        labels: &TFDK {1: "True", 2: "False", 3: "Don't know"}}
+Q52_2: {kind: nominal, name: "HPV from any kind of sex", nonresponse: [4], labels: *TFDK}
+Q52_3: {kind: nominal, name: "HPV can cause genital warts", nonresponse: [4], labels: *TFDK}
+Q52_4: {kind: nominal, name: "HPV can cause genital herpes", nonresponse: [4], labels: *TFDK}
+Q52_5: {kind: nominal, name: "HPV can cause anal cancer", nonresponse: [4], labels: *TFDK}
+Q52_6: {kind: nominal, name: "HPV can cause oral cancer", nonresponse: [4], labels: *TFDK}
+
+# ---------------------------------------------------------------- social network
+Q53: {kind: numeric, name: "People talked to, last month"}
+Q54: {kind: ordinal, name: "How many of them know each other", nonresponse: [6],
+      labels: {1: "None", 2: "A few", 3: "Some", 4: "Most", 5: "All"}}
+Q55: {kind: numeric, name: "People talked to about HPV vaccination"}
+Q56: {kind: multiselect, name: "Who they talked to about HPV vaccination", nonresponse: [7],
+      shown_if: {Q55: [">0"]},
+      labels: {1: "Doctor/provider", 2: "Friend", 3: "Family", 4: "Primary partner", 5: "Other sexual partner",
+               6: "Other"}}
+
+# ---------------------------------------------------------------- HPV attitudes
+# Q60-Q65 are asked of everyone, but may partly reflect vaccination already received (reverse causality).
+Q60: {kind: ordinal, name: "Opinion of the HPV vaccine", nonresponse: [6],
+      labels: {1: "Mostly negative", 2: "Somewhat negative", 3: "Neutral", 4: "Somewhat positive",
+               5: "Mostly positive"}}
+Q61: {kind: ordinal, name: "Others would look down on me if vaccinated", nonresponse: [6],
+      labels: &AGREE5 {1: "Strongly disagree", 2: "Disagree", 3: "Neutral", 4: "Agree", 5: "Strongly agree"}}
+Q62: {kind: ordinal, name: "Likelihood of getting HPV", nonresponse: [6],
+      labels: {1: "Very unlikely", 2: "Unlikely", 3: "Neutral", 4: "Likely", 5: "Very likely"}}
+Q63: {kind: ordinal, name: "Vaccine is good for my health", nonresponse: [6], labels: *AGREE5}
+# The questionnaire misspells option 1 as "Strongly disagee"; the workbook may have either spelling.
+Q64: {kind: ordinal, name: "Confident I can get vaccines", nonresponse: [6], labels: *AGREE5,
+      text: {1: ["Strongly disagree"]}}
+Q65: {kind: ordinal, name: "Important people want me vaccinated", nonresponse: [6], labels: *AGREE5}
+Q66_1: {kind: ordinal, name: "Self-sampling: mouthwash acceptable", nonresponse: [6], labels: *AGREE5}
+Q66_2: {kind: ordinal, name: "Self-sampling: urine acceptable", nonresponse: [6], labels: *AGREE5}
+Q66_3: {kind: ordinal, name: "Self-sampling: anal self-swab acceptable", nonresponse: [6], labels: *AGREE5}
+
+Q69_1: {kind: ordinal, name: "Knows about genital warts", nonresponse: [5],
+        labels: &KNOW {1: "Nothing", 2: "A little", 3: "A moderate amount", 4: "Quite a lot"}}
+Q69_2: {kind: ordinal, name: "Knows about anal cancer", nonresponse: [5], labels: *KNOW}
+Q69_3: {kind: ordinal, name: "Knows about oral/head/neck cancers", nonresponse: [5], labels: *KNOW}
+Q69_4: {kind: ordinal, name: "Knows about penile cancer", nonresponse: [5], labels: *KNOW}
+Q70_1: {kind: ordinal, name: "Worries about genital warts", nonresponse: [5],
+        labels: &AMOUNT {1: "Not at all", 2: "A little", 3: "A moderate amount", 4: "Quite a lot"}}
+Q70_2: {kind: ordinal, name: "Worries about anal cancer", nonresponse: [5], labels: *AMOUNT}
+Q70_3: {kind: ordinal, name: "Worries about oral/head/neck cancers", nonresponse: [5], labels: *AMOUNT}
+Q70_4: {kind: ordinal, name: "Worries about penile cancer", nonresponse: [5], labels: *AMOUNT}
+Q71_1: {kind: ordinal, name: "Genital warts would affect life", nonresponse: [5], labels: *AMOUNT}
+Q71_2: {kind: ordinal, name: "Anal cancer would affect life", nonresponse: [5], labels: *AMOUNT}
+Q71_3: {kind: ordinal, name: "Oral/head/neck cancers would affect life", nonresponse: [5], labels: *AMOUNT}
+Q71_4: {kind: ordinal, name: "Penile cancer would affect life", nonresponse: [5], labels: *AMOUNT}
+# Q72: "I don't know" (6) and Decline (7) are both treated as missing.
+Q72_1: {kind: ordinal, name: "Vaccine protects against genital warts", nonresponse: [6, 7],
+        labels: &PROTECT {1: "None", 2: "A little", 3: "A moderate amount", 4: "Quite a lot", 5: "Complete"}}
+Q72_2: {kind: ordinal, name: "Vaccine protects against anal cancer", nonresponse: [6, 7], labels: *PROTECT}
+Q72_3: {kind: ordinal, name: "Vaccine protects against oral/head/neck cancers", nonresponse: [6, 7],
+        labels: *PROTECT}
+Q72_4: {kind: ordinal, name: "Vaccine protects against penile cancer", nonresponse: [6, 7], labels: *PROTECT}
+
+# ---------------------------------------------------------------- HIV status
+Q75: {kind: nominal, name: "HIV status", nonresponse: [4],
+      labels: {1: "Negative", 2: "Positive", 3: "Don't know"}}
+# Q76 is asked only of people who answered Positive; everyone else counts as "No" so that the
+# feature "Q76 = Yes" means "HIV-positive and virally suppressed". "I don't know" (3) is missing.
+Q76: {kind: binary, name: "Virally suppressed (No for anyone not HIV-positive)", nonresponse: [3, 4],
+      positive: 2, labels: *YN, shown_if: {Q75: [2]}, hidden_value: 1}
+
+# ---------------------------------------------------------------- substance use
+Q77: {kind: binary, name: "Smoked 100+ cigarettes in lifetime", nonresponse: [3], positive: 2, labels: *YN}
+Q78: {kind: ordinal, name: "Smokes cigarettes now", nonresponse: [4],
+      labels: &USE3 {1: "Not at all", 2: "Some days", 3: "Every day"}}
+Q79: {kind: ordinal, name: "Uses e-cigarettes now", nonresponse: [4], labels: *USE3}
+Q80: {kind: ordinal, name: "Drinks alcohol, past year", nonresponse: [6],
+      labels: {1: "Never", 2: "Monthly or less", 3: "2-4 times/month", 4: "2-3 times/week",
+               5: "4+ times/week"}}
+Q81: {kind: ordinal, name: "Drinks per drinking day", nonresponse: [6],
+      labels: {1: "0-2", 2: "3-4", 3: "5-6", 4: "7-9", 5: "10+"}}
+Q82: {kind: ordinal, name: "6+ drinks on one occasion", nonresponse: [6],
+      labels: {1: "Never", 2: "Less than monthly", 3: "Monthly", 4: "Weekly", 5: "Daily or almost"}}
+
+# ---------------------------------------------------------------- outness and trust
+Q84_1: {kind: ordinal, name: "Out to family", nonresponse: [5],
+        labels: &OUT {1: "None", 2: "Some", 3: "Most", 4: "All"}}
+Q84_2: {kind: ordinal, name: "Out to LGBTQ friends", nonresponse: [5], labels: *OUT}
+Q84_3: {kind: ordinal, name: "Out to straight friends", nonresponse: [5], labels: *OUT}
+Q84_4: {kind: ordinal, name: "Out to co-workers", nonresponse: [5], labels: *OUT}
+Q84_5: {kind: ordinal, name: "Out to health care providers", nonresponse: [5], labels: *OUT}
+Q85: {kind: ordinal, name: "Trust in national government vaccine information", nonresponse: [6],
+      labels: &TRUST {1: "Very low", 2: "Low", 3: "Neutral", 4: "High", 5: "Very high"}}
+Q86: {kind: ordinal, name: "Trust in state government vaccine information", nonresponse: [6], labels: *TRUST}
+Q87: {kind: ordinal, name: "Trust in city/county government vaccine information", nonresponse: [6],
+      labels: *TRUST}
+
+# ---------------------------------------------------------------- PrEP (Q90 only if Q89 = Yes, Q91 only if Q90 = Yes)
+Q89: {kind: binary, name: "Ever heard of PrEP", nonresponse: [3], positive: 2, labels: *YN}
+Q90: {kind: binary, name: "Ever used PrEP", nonresponse: [3], positive: 2, labels: *YN,
+      shown_if: {Q89: [2]}, hidden_value: 1}
+Q91: {kind: binary, name: "Currently on PrEP", nonresponse: [3], positive: 2, labels: *YN,
+      shown_if: {Q90: [2]}, hidden_value: 1}
