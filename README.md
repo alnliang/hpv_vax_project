@@ -4,6 +4,7 @@ ISE 625 project code for predicting documented HPV vaccination status among men 
 
 | Directory | Contribution |
 | --- | --- |
+| [L1LogisticRegression](L1LogisticRegression/) | L1 logistic regression on medical features, all features, and people in the age group 27-45. |
 | [RiskSLIM](RiskSLIM/) | Integer scorecard pipeline, rounded logistic-regression comparison, and race/attitude analysis scripts. |
 | [OptimalTrees](OptimalTrees/) | Development-validation experiments, runtime setup, and synthetic checks. |
 | [XGboost](XGboost/) | Non-interpretable model used for comparison against interpretable models. |
